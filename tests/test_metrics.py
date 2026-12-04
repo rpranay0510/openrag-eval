@@ -1,5 +1,3 @@
-import math
-
 import pytest
 
 from openrag_eval.metrics import retrieval_metrics
