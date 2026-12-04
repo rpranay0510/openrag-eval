@@ -20,7 +20,7 @@ def test_cli_writes_json_report(tmp_path):
         "expected_context_ids": ["a"],
         "retrieved_context_ids": ["a"],
     }) + "\n", encoding="utf-8")
-    assert main([str(dataset), "--output", str(output)]) == 0
+    assert main(["evaluate", str(dataset), "--output", str(output)]) == 0
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["summary"]["record_count"] == 1
 
@@ -29,5 +29,5 @@ def test_cli_returns_error_for_malformed_json(tmp_path):
     dataset = tmp_path / "bad.jsonl"
     dataset.write_text("{bad json}\n", encoding="utf-8")
     with pytest.raises(SystemExit) as error:
-        main([str(dataset)])
+        main(["evaluate", str(dataset)])
     assert error.value.code == 2
