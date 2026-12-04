@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
+import os
 
 from .evaluator import evaluate_records
 from .report import to_html, to_json
@@ -26,6 +28,29 @@ def _load_jsonl(path: Path) -> list[dict]:
                 raise TypeError(f"{path}:{line_number}: each JSONL row must be an object")
             records.append(value)
     return records
+
+
+def _write_output(path: Path, content: str) -> None:
+    """Atomically replace an output file after the complete report is rendered."""
+    temporary_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temporary_path = handle.name
+            handle.write(content + "\\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path and os.path.exists(temporary_path):
+            os.unlink(temporary_path)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
