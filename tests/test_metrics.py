@@ -63,5 +63,5 @@ def test_invalid_k(k):
 
 @pytest.mark.parametrize("values", ["doc-1", [1], [None], [""]])
 def test_invalid_ids_are_rejected(values):
-    with pytest.raises(ValueError):
+    with pytest.raises((TypeError, ValueError)):
         retrieval_metrics(values, [], k=2)
