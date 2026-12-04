@@ -8,7 +8,7 @@ from openrag_eval.cli import _load_jsonl, main
 def test_load_jsonl_rejects_non_object_rows(tmp_path):
     dataset = tmp_path / "bad.jsonl"
     dataset.write_text(json.dumps(["not", "an", "object"]) + "\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="must be an object"):
+    with pytest.raises(TypeError, match="must be an object"):
         _load_jsonl(dataset)
 
 
