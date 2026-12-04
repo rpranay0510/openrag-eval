@@ -38,3 +38,28 @@ def test_report_includes_advanced_retrieval_metrics():
     assert retrieval["context_precision_at_k"] == retrieval["average_precision_at_k"]
     assert retrieval["context_recall_at_k"] == retrieval["recall_at_k"]
     assert "mean_ndcg_at_k" in report["summary"]
+
+
+@pytest.mark.parametrize("record", [
+    {"query": "", "expected_context_ids": [], "retrieved_context_ids": []},
+    {"query": 123, "expected_context_ids": [], "retrieved_context_ids": []},
+    {"query": "q", "expected_context_ids": "doc-1", "retrieved_context_ids": []},
+    {"query": "q", "expected_context_ids": [None], "retrieved_context_ids": []},
+    {"query": "q", "expected_context_ids": [], "retrieved_context_ids": [], "answer": 12},
+    {"query": "q", "expected_context_ids": [], "retrieved_context_ids": [], "context_texts": "text"},
+])
+def test_invalid_records_are_rejected(record):
+    with pytest.raises(ValueError):
+        evaluate_records([record])
+
+
+def test_non_mapping_record_is_rejected():
+    with pytest.raises(ValueError, match="record 0"):
+        evaluate_records(["not-an-object"])
+
+
+def test_invalid_k_is_rejected():
+    with pytest.raises(ValueError, match="positive integer"):
+        evaluate_records([{
+            "query": "q", "expected_context_ids": [], "retrieved_context_ids": []
+        }], k=1.2)
