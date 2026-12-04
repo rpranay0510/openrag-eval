@@ -46,6 +46,12 @@ def test_average_precision_and_context_aliases():
     assert result["context_recall_at_k"] == result["recall_at_k"]
 
 
+def test_precision_uses_k_as_denominator_when_fewer_results_returned():
+    result = retrieval_metrics(["a", "b"], ["a"], k=5)
+    assert result["precision_at_k"] == 0.2
+    assert result["recall_at_k"] == 0.5
+
+
 def test_metrics_bounded_between_zero_and_one():
     result = retrieval_metrics(["a", "b"], ["x", "a", "b"], k=3)
     for key in (
