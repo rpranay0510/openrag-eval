@@ -23,7 +23,7 @@ def _load_jsonl(path: Path) -> list[dict]:
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_number}: invalid JSON: {exc.msg}") from exc
             if not isinstance(value, dict):
-                raise TypeError(f"{path}:{line_number}: each JSONL row must be an object")
+                raise ValueError(f"{path}:{line_number}: each JSONL row must be an object")
             records.append(value)
     return records
 
