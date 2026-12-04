@@ -1,36 +1,35 @@
 # OpenRAG-Eval
 
-A lightweight, provider-agnostic toolkit for evaluating Retrieval-Augmented Generation (RAG) pipelines with reproducible datasets and transparent metrics.
+A lightweight, provider-agnostic Python toolkit for evaluating RAG retrieval quality with reproducible datasets and transparent metrics.
 
-> **Status:** Early-stage project. The current release focuses on deterministic retrieval metrics and explainable lexical diagnostics. It does not claim to replace human evaluation or model-based semantic judges.
+> **Status: Alpha.** The core provides deterministic retrieval metrics and explicitly labelled lexical diagnostics. It does not yet provide model-based semantic judging and is not a replacement for human evaluation.
 
 ## Features
 
-- Retrieval metrics: Precision@K, Recall@K, Hit Rate@K, MRR, Average Precision@K, and nDCG@K.
-- Context precision and context recall aliases with explicit definitions.
-- Answer diagnostics: token-overlap faithfulness and query relevance indicators, explicitly labelled as lexical heuristics.
-- JSONL datasets and a simple Python API.
-- JSON reports and a self-contained HTML report.
-- No model-provider API keys or external runtime dependencies.
-- CLI for repeatable local evaluation.
+- Precision@K, Recall@K, Hit Rate@K, MRR, Average Precision@K, and nDCG@K.
+- Context precision/recall aliases with explicit definitions.
+- Optional answer diagnostics based on token overlap (not semantic judgments).
+- JSONL datasets, Python API, CLI, JSON reports, and standalone HTML reports.
+- No mandatory model-provider API keys or runtime dependencies.
+- Python 3.10+.
 
-## Install
+## Installation
 
-Requires Python 3.10+.
+For local development:
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[dev]"
 ```
 
 ## Dataset format
 
-Create a JSONL file with one JSON object per line:
+One JSON object per JSONL line. Required fields are `query`, `expected_context_ids`, and `retrieved_context_ids`. IDs must be non-empty strings. Optional `answer` and `context_texts` fields must be strings and a sequence of strings respectively.
 
 ```json
-{"query":"What is RAG?","expected_context_ids":["doc-1"],"retrieved_context_ids":["doc-1","doc-2"],"answer":"RAG combines retrieval with generation.","context_texts":["RAG retrieves relevant information before generating an answer."],"reference_answer":"RAG retrieves information and uses it to ground generated answers."}
+{"query":"What is RAG?","expected_context_ids":["doc-1"],"retrieved_context_ids":["doc-1","doc-2"],"answer":"RAG combines retrieval with generation.","context_texts":["RAG retrieves relevant information before generating an answer."]}
 ```
 
-Required fields: `query`, `expected_context_ids`, and `retrieved_context_ids`. Answer and text fields are optional.
+Blank lines are ignored. Malformed JSON, non-object rows, and invalid field types produce line- or record-specific errors.
 
 ## CLI
 
@@ -53,31 +52,36 @@ report = evaluate_records(records, k=2)
 print(report["summary"])
 ```
 
-## Metrics and interpretation
+## Metric definitions
 
-| Metric | Meaning |
+All retrieval metrics use binary relevance judgments from `expected_context_ids`. Duplicate IDs are collapsed. Scores are in the range 0–1.
+
+| Metric | Definition |
 |---|---|
-| Precision@K | Relevant unique retrieved items divided by unique items inspected (up to K) |
-| Recall@K / Context Recall@K | Relevant retrieved items in the first K divided by all expected relevant items |
-| Hit Rate@K | 1 if at least one relevant item appears in the first K, otherwise 0 |
-| MRR | Reciprocal rank of the first relevant result; averaged across queries in the dataset |
-| Average Precision@K | Mean precision at each relevant rank, divided by all expected relevant items |
-| Context Precision@K | Alias for Average Precision@K in this package; a ranking-sensitive binary relevance measure |
+| Precision@K | Relevant unique results divided by the number of unique results inspected (up to K) |
+| Recall@K | Relevant results in the top K divided by all expected relevant IDs |
+| Hit Rate@K | 1 when at least one relevant result appears in the top K, otherwise 0 |
+| MRR | Reciprocal rank of the first relevant result; the summary is the mean across records |
+| Average Precision@K | Sum of precision at each relevant rank, divided by the total number of expected relevant IDs |
+| Context Precision@K | Explicit alias for this package's Average Precision@K |
+| Context Recall@K | Alias for Recall@K |
 | nDCG@K | Discounted cumulative gain normalized by the ideal ranking, using binary relevance |
-| Lexical faithfulness | Fraction of answer tokens found in supplied context tokens; not semantic entailment |
+| Lexical faithfulness | Fraction of answer tokens found in context tokens; not semantic entailment |
 | Lexical query relevance | Fraction of query tokens present in the answer; not semantic relevance |
 
-All retrieval metrics use binary relevance judgments from `expected_context_ids`. Duplicate retrieved IDs are ignored after their first occurrence. Scores are in the range 0–1. Empty expected sets produce zero for recall, average precision, and nDCG; they remain visible in the per-query results.
+Empty expected-ID sets produce zero for recall, average precision, and nDCG. Empty answers produce `null` lexical diagnostics, which are excluded from the corresponding summary mean.
 
-**Important:** Context precision here is explicitly defined as Average Precision@K, not the proprietary or framework-specific implementation of another evaluator. Lexical answer diagnostics are heuristics and must not be interpreted as semantic correctness.
+**Compatibility note:** The names Context Precision and Context Recall are convenient aliases here; the implementation does not claim exact parity with RAGAS or another framework's definitions. Lexical diagnostics are heuristics and must not be interpreted as semantic correctness.
 
 ## Development
 
 ```bash
 python -m pip install -e ".[dev]"
-pytest
+pytest -q
 ruff check .
 ```
+
+CI tests Python 3.10, 3.11, and 3.12 on pushes and pull requests.
 
 ## Roadmap
 
