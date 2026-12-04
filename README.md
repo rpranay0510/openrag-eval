@@ -6,7 +6,8 @@ A lightweight, provider-agnostic toolkit for evaluating Retrieval-Augmented Gene
 
 ## Features
 
-- Retrieval metrics: Precision@K, Recall@K, Hit Rate@K, and reciprocal rank (MRR).
+- Retrieval metrics: Precision@K, Recall@K, Hit Rate@K, MRR, Average Precision@K, and nDCG@K.
+- Context precision and context recall aliases with explicit definitions.
 - Answer diagnostics: token-overlap faithfulness and query relevance indicators, explicitly labelled as lexical heuristics.
 - JSONL datasets and a simple Python API.
 - JSON reports and a self-contained HTML report.
@@ -56,14 +57,19 @@ print(report["summary"])
 
 | Metric | Meaning |
 |---|---|
-| Precision@K | Relevant retrieved items in the first K, divided by K (or available results if fewer than K) |
-| Recall@K | Relevant retrieved items in the first K divided by all expected relevant items |
+| Precision@K | Relevant unique retrieved items divided by unique items inspected (up to K) |
+| Recall@K / Context Recall@K | Relevant retrieved items in the first K divided by all expected relevant items |
 | Hit Rate@K | 1 if at least one relevant item appears in the first K, otherwise 0 |
-| Reciprocal Rank | 1 divided by the rank of the first relevant result; 0 if none is found |
-| Lexical faithfulness | Fraction of answer tokens found in the supplied context tokens; a rough diagnostic, not semantic entailment |
-| Lexical query relevance | Fraction of query tokens present in the answer; a rough diagnostic, not semantic relevance |
+| MRR | Reciprocal rank of the first relevant result; averaged across queries in the dataset |
+| Average Precision@K | Mean precision at each relevant rank, divided by all expected relevant items |
+| Context Precision@K | Alias for Average Precision@K in this package; a ranking-sensitive binary relevance measure |
+| nDCG@K | Discounted cumulative gain normalized by the ideal ranking, using binary relevance |
+| Lexical faithfulness | Fraction of answer tokens found in supplied context tokens; not semantic entailment |
+| Lexical query relevance | Fraction of query tokens present in the answer; not semantic relevance |
 
-The report includes per-record values and aggregate means. Empty expected sets produce a recall value of 0 and are counted explicitly. Duplicate retrieved IDs do not inflate the number of relevant hits.
+All retrieval metrics use binary relevance judgments from `expected_context_ids`. Duplicate retrieved IDs are ignored after their first occurrence. Scores are in the range 0–1. Empty expected sets produce zero for recall, average precision, and nDCG; they remain visible in the per-query results.
+
+**Important:** Context precision here is explicitly defined as Average Precision@K, not the proprietary or framework-specific implementation of another evaluator. Lexical answer diagnostics are heuristics and must not be interpreted as semantic correctness.
 
 ## Development
 
