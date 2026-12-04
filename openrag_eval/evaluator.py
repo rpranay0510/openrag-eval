@@ -10,7 +10,7 @@ from typing import Any
 from ._version import __version__
 from .metrics import retrieval_metrics
 
-_TOKEN_RE = re.compile(r"[^\\W_]+", re.UNICODE)
+_TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 def _tokens(text: str) -> set[str]:
