@@ -59,7 +59,14 @@ def evaluate_records(records: Iterable[Mapping[str, Any]], k: int = 5) -> dict[s
         })
 
     metric_keys = (
-        "precision_at_k", "recall_at_k", "hit_rate_at_k", "reciprocal_rank"
+        "precision_at_k",
+        "recall_at_k",
+        "hit_rate_at_k",
+        "reciprocal_rank",
+        "average_precision_at_k",
+        "context_precision_at_k",
+        "context_recall_at_k",
+        "ndcg_at_k",
     )
     summary: dict[str, Any] = {"record_count": len(results), "k": k}
     for key in metric_keys:
@@ -82,6 +89,10 @@ def evaluate_records(records: Iterable[Mapping[str, Any]], k: int = 5) -> dict[s
         "metric_notes": {
             "lexical_faithfulness": "Token overlap only; not semantic entailment.",
             "lexical_query_relevance": "Token overlap only; not semantic relevance.",
-            "precision_at_k": "Denominator is the number of unique results inspected, up to K.",
+            "precision_at_k": "Relevant unique results divided by unique results inspected, up to K.",
+            "average_precision_at_k": "Mean precision at each relevant rank, divided by all expected relevant items.",
+            "context_precision_at_k": "Alias for average_precision_at_k; ranking-sensitive binary relevance measure.",
+            "context_recall_at_k": "Alias for recall_at_k; fraction of expected relevant contexts retrieved in top K.",
+            "ndcg_at_k": "Normalized discounted cumulative gain with binary relevance; ideal ranking has score 1.",
         },
     }
