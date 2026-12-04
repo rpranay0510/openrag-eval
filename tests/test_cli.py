@@ -1,0 +1,33 @@
+import json
+
+import pytest
+
+from openrag_eval.cli import _load_jsonl, main
+
+
+def test_load_jsonl_rejects_non_object_rows(tmp_path):
+    dataset = tmp_path / "bad.jsonl"
+    dataset.write_text(json.dumps(["not", "an", "object"]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="must be an object"):
+        _load_jsonl(dataset)
+
+
+def test_cli_writes_json_report(tmp_path):
+    dataset = tmp_path / "data.jsonl"
+    output = tmp_path / "report.json"
+    dataset.write_text(json.dumps({
+        "query": "q",
+        "expected_context_ids": ["a"],
+        "retrieved_context_ids": ["a"],
+    }) + "\n", encoding="utf-8")
+    assert main([str(dataset), "--output", str(output)]) == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["summary"]["record_count"] == 1
+
+
+def test_cli_returns_error_for_malformed_json(tmp_path):
+    dataset = tmp_path / "bad.jsonl"
+    dataset.write_text("{bad json}\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as error:
+        main([str(dataset)])
+    assert error.value.code == 2
