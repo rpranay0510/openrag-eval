@@ -8,7 +8,7 @@ A lightweight, provider-agnostic Python toolkit for evaluating RAG retrieval qua
 
 - Precision@K, Recall@K, Hit Rate@K, MRR, Average Precision@K, and nDCG@K.
 - Context precision/recall aliases with explicit definitions.
-- Optional answer diagnostics based on token overlap (not semantic judgments).
+- Optional Unicode-aware lexical answer diagnostics based on token overlap (not semantic judgments).
 - JSONL datasets, Python API, CLI, JSON reports, and standalone HTML reports.
 - No mandatory model-provider API keys or runtime dependencies.
 - Python 3.10+.
