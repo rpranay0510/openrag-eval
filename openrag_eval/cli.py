@@ -37,14 +37,14 @@ def _write_output(path: Path, content: str) -> None:
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
-            newline="\\n",
+            newline="\n",
             dir=path.parent,
             prefix=f".{path.name}.",
             suffix=".tmp",
             delete=False,
         ) as handle:
             temporary_path = handle.name
-            handle.write(content + "\\n")
+            handle.write(content + "\n")
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary_path, path)
