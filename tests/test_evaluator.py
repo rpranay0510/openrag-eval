@@ -63,3 +63,22 @@ def test_invalid_k_is_rejected():
         evaluate_records([{
             "query": "q", "expected_context_ids": [], "retrieved_context_ids": []
         }], k=1.2)
+
+
+def test_lexical_diagnostics_support_unicode_words():
+    report = evaluate_records([{
+        "query": "¿Dónde está la información?",
+        "expected_context_ids": ["doc-1"],
+        "retrieved_context_ids": ["doc-1"],
+        "answer": "Información útil sobre München 東京",
+        "context_texts": ["Información útil sobre München 東京"],
+    }])
+    diagnostics = report["results"][0]["answer_diagnostics"]
+    assert diagnostics["lexical_faithfulness"] == 1.0
+    assert diagnostics["lexical_query_relevance"] > 0.0
+
+
+def test_report_version_matches_package_version():
+    from openrag_eval import __version__
+
+    assert evaluate_records([])["version"] == __version__
