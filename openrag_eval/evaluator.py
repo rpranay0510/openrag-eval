@@ -35,9 +35,9 @@ def _lexical_diagnostics(answer: str, query: str, contexts: list[str]) -> dict[s
 
 def _validate_text_list(value: Any, field: str, index: int) -> list[str]:
     if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
-        raise ValueError(f"record {index}: '{field}' must be a sequence of strings")
+        raise TypeError(f"record {index}: '{field}' must be a sequence of strings")
     if any(not isinstance(item, str) for item in value):
-        raise ValueError(f"record {index}: '{field}' must contain only strings")
+        raise TypeError(f"record {index}: '{field}' must contain only strings")
     return list(value)
 
 
@@ -50,19 +50,19 @@ def evaluate_records(records: Iterable[Mapping[str, Any]], k: int = 5) -> dict[s
     if isinstance(k, bool) or not isinstance(k, int) or k < 1:
         raise ValueError("k must be a positive integer")
     if isinstance(records, (str, bytes)) or not isinstance(records, Iterable):
-        raise ValueError("records must be an iterable of mapping objects")
+        raise TypeError("records must be an iterable of mapping objects")
 
     results: list[dict[str, Any]] = []
     for index, record in enumerate(records):
         if not isinstance(record, Mapping):
-            raise ValueError(f"record {index}: each record must be an object")
+            raise TypeError(f"record {index}: each record must be an object")
         for field in ("query", "expected_context_ids", "retrieved_context_ids"):
             if field not in record:
                 raise ValueError(f"record {index}: missing required field '{field}'")
 
         query = record["query"]
         if not isinstance(query, str) or not query.strip():
-            raise ValueError(f"record {index}: 'query' must be a non-empty string")
+            raise TypeError(f"record {index}: 'query' must be a non-empty string")
 
         expected_ids = _validate_text_list(record["expected_context_ids"], "expected_context_ids", index)
         retrieved_ids = _validate_text_list(
@@ -70,7 +70,7 @@ def evaluate_records(records: Iterable[Mapping[str, Any]], k: int = 5) -> dict[s
         )
         answer = record.get("answer", "")
         if not isinstance(answer, str):
-            raise ValueError(f"record {index}: 'answer' must be a string")
+            raise TypeError(f"record {index}: 'answer' must be a string")
         contexts = _validate_text_list(record.get("context_texts", []), "context_texts", index)
 
         retrieval = retrieval_metrics(expected_ids, retrieved_ids, k=k)
