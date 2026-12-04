@@ -25,3 +25,16 @@ def test_empty_dataset():
     report = evaluate_records([])
     assert report["summary"]["record_count"] == 0
     assert report["summary"]["mean_precision_at_k"] == 0
+
+
+def test_report_includes_advanced_retrieval_metrics():
+    report = evaluate_records([{
+        "query": "Where is the policy?",
+        "expected_context_ids": ["policy-a", "policy-b"],
+        "retrieved_context_ids": ["policy-a", "other", "policy-b"],
+    }], k=3)
+    retrieval = report["results"][0]["retrieval"]
+    assert retrieval["ndcg_at_k"] > 0
+    assert retrieval["context_precision_at_k"] == retrieval["average_precision_at_k"]
+    assert retrieval["context_recall_at_k"] == retrieval["recall_at_k"]
+    assert "mean_ndcg_at_k" in report["summary"]
