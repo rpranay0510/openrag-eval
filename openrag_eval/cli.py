@@ -67,7 +67,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = evaluate_records(_load_jsonl(args.dataset), k=args.k)
         rendered = to_json(report) if args.format == "json" else to_html(report)
         if args.output:
-            args.output.write_text(rendered + "\n", encoding="utf-8")
+            _write_output(args.output, rendered)
         else:
             sys.stdout.write(rendered + "\n")
     except (OSError, TypeError, ValueError) as exc:
