@@ -55,6 +55,13 @@ def test_metrics_bounded_between_zero_and_one():
         assert 0 <= result[key] <= 1
 
 
-def test_invalid_k():
+@pytest.mark.parametrize("k", [0, -1, 1.5, True, "2"])
+def test_invalid_k(k):
+    with pytest.raises(ValueError, match="positive integer"):
+        retrieval_metrics(["a"], ["a"], k=k)
+
+
+@pytest.mark.parametrize("values", ["doc-1", [1], [None], [""]])
+def test_invalid_ids_are_rejected(values):
     with pytest.raises(ValueError):
-        retrieval_metrics(["a"], ["a"], k=0)
+        retrieval_metrics(values, [], k=2)
