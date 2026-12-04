@@ -19,8 +19,7 @@ def retrieval_metrics(
 ) -> dict[str, float | int]:
     """Calculate top-K retrieval metrics using binary relevance judgments.
 
-    Duplicate expected and retrieved IDs are collapsed. Precision@K divides by K, including when fewer than K results are returned. Average
-    Precision@K is normalized by the number of unique expected relevant IDs.
+    Duplicate expected and retrieved IDs are collapsed. Precision@K divides by K, including when fewer than K results are returned.\n    Average Precision@K is normalized by the number of unique expected relevant IDs.
     """
     if isinstance(k, bool) or not isinstance(k, int) or k < 1:
         raise ValueError("k must be a positive integer")
