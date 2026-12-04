@@ -63,3 +63,20 @@ def test_cli_preserves_existing_output_when_dataset_is_invalid(tmp_path):
     assert error.value.code == 2
     assert output.read_text(encoding="utf-8") == "previous report"
     assert list(tmp_path.glob(".report.json.*.tmp")) == []
+
+
+def test_write_output_preserves_existing_file_if_replace_fails(tmp_path, monkeypatch):
+    from openrag_eval import cli
+
+    output = tmp_path / "report.json"
+    output.write_text("previous report", encoding="utf-8")
+
+    def fail_replace(source, destination):
+        raise OSError("simulated replace failure")
+
+    monkeypatch.setattr(cli.os, "replace", fail_replace)
+    with pytest.raises(OSError, match="simulated replace failure"):
+        cli._write_output(output, "new report")
+
+    assert output.read_text(encoding="utf-8") == "previous report"
+    assert list(tmp_path.glob(".report.json.*.tmp")) == []
