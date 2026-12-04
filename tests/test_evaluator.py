@@ -67,10 +67,10 @@ def test_invalid_k_is_rejected():
 
 def test_lexical_diagnostics_support_unicode_words():
     report = evaluate_records([{
-        "query": "¿Dónde está la información?",
+        "query": "¿Dónde está la información sobre München?",
         "expected_context_ids": ["doc-1"],
         "retrieved_context_ids": ["doc-1"],
-        "answer": "Información útil sobre München 東京",
+        "answer": "Información útil sobre München 東京.",
         "context_texts": ["Información útil sobre München 東京"],
     }])
     diagnostics = report["results"][0]["answer_diagnostics"]
