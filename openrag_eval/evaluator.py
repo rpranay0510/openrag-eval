@@ -7,9 +7,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from statistics import mean
 from typing import Any
 
+from ._version import __version__
 from .metrics import retrieval_metrics
 
-_TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
+_TOKEN_RE = re.compile(r"[^\\W_]+", re.UNICODE)
 
 
 def _tokens(text: str) -> set[str]:
@@ -102,13 +103,13 @@ def evaluate_records(records: Iterable[Mapping[str, Any]], k: int = 5) -> dict[s
 
     return {
         "tool": "OpenRAG-Eval",
-        "version": "0.1.0",
+        "version": __version__,
         "summary": summary,
         "results": results,
         "metric_notes": {
             "lexical_faithfulness": "Token overlap only; not semantic entailment.",
             "lexical_query_relevance": "Token overlap only; not semantic relevance.",
-            "precision_at_k": "Relevant unique results divided by unique results inspected, up to K.",
+            "precision_at_k": "Relevant unique results in the returned top-K list divided by K; missing results count as non-relevant.",
             "average_precision_at_k": "Mean precision at each relevant rank, divided by all expected relevant items.",
             "context_precision_at_k": "This package's explicit alias for average_precision_at_k; not a claim of exact parity with other libraries.",
             "context_recall_at_k": "Alias for recall_at_k; fraction of expected relevant contexts retrieved in top K.",
