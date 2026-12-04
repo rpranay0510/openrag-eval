@@ -58,7 +58,7 @@ All retrieval metrics use binary relevance judgments from `expected_context_ids`
 
 | Metric | Definition |
 |---|---|
-| Precision@K | Relevant unique results divided by the number of unique results inspected (up to K) |
+| Precision@K | Relevant unique results in the returned top-K list divided by K (missing results count as non-relevant) |
 | Recall@K | Relevant results in the top K divided by all expected relevant IDs |
 | Hit Rate@K | 1 when at least one relevant result appears in the top K, otherwise 0 |
 | MRR | Reciprocal rank of the first relevant result; the summary is the mean across records |
