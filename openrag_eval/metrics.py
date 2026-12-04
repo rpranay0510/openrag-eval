@@ -19,8 +19,7 @@ def retrieval_metrics(
 ) -> dict[str, float | int]:
     """Calculate top-K retrieval metrics using binary relevance judgments.
 
-    Duplicate expected and retrieved IDs are collapsed. Precision@K divides by
-    the number of unique results actually inspected (up to K). Average
+    Duplicate expected and retrieved IDs are collapsed. Precision@K divides by K, including when fewer than K results are returned. Average
     Precision@K is normalized by the number of unique expected relevant IDs.
     """
     if isinstance(k, bool) or not isinstance(k, int) or k < 1:
@@ -34,7 +33,7 @@ def retrieval_metrics(
     relevant_ranks = [rank for rank, item in enumerate(top_k, start=1) if item in expected]
     relevant_count = len(relevant_ranks)
 
-    precision = relevant_count / len(top_k) if top_k else 0.0
+    precision = relevant_count / k
     recall = relevant_count / len(expected) if expected else 0.0
     reciprocal_rank = 1.0 / relevant_ranks[0] if relevant_ranks else 0.0
 
