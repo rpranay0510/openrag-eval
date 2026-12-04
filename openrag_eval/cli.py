@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Sequence
+from collections.abc import Sequence
 
 from .evaluator import evaluate_records
 from .report import to_html, to_json
@@ -23,7 +23,7 @@ def _load_jsonl(path: Path) -> list[dict]:
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_number}: invalid JSON: {exc.msg}") from exc
             if not isinstance(value, dict):
-                raise ValueError(f"{path}:{line_number}: each JSONL row must be an object")
+                raise TypeError(f"{path}:{line_number}: each JSONL row must be an object")
             records.append(value)
     return records
 
