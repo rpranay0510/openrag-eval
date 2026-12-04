@@ -8,9 +8,9 @@ from math import log2
 
 def _validate_ids(values: Sequence[str], name: str) -> list[str]:
     if isinstance(values, (str, bytes)) or not isinstance(values, Sequence):
-        raise ValueError(f"{name} must be a sequence of strings")
+        raise TypeError(f"{name} must be a sequence of strings")
     if any(not isinstance(value, str) or not value.strip() for value in values):
-        raise ValueError(f"{name} must contain only non-empty strings")
+        raise TypeError(f"{name} must contain only non-empty strings")
     return list(values)
 
 
