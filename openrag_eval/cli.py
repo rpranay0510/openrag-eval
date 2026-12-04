@@ -23,7 +23,7 @@ def _load_jsonl(path: Path) -> list[dict]:
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_number}: invalid JSON: {exc.msg}") from exc
             if not isinstance(value, dict):
-                raise ValueError(f"{path}:{line_number}: each JSONL row must be an object")
+                raise TypeError(f"{path}:{line_number}: each JSONL row must be an object")
             records.append(value)
     return records
 
@@ -45,7 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.output.write_text(rendered + "\n", encoding="utf-8")
         else:
             sys.stdout.write(rendered + "\n")
-    except (OSError, ValueError) as exc:
+    except (OSError, TypeError, ValueError) as exc:
         parser.exit(2, f"error: {exc}\n")
     return 0
 
