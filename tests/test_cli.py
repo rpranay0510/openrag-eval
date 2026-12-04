@@ -49,3 +49,17 @@ def test_cli_reports_missing_dataset(tmp_path):
     with pytest.raises(SystemExit) as error:
         main(["evaluate", str(tmp_path / "missing.jsonl")])
     assert error.value.code == 2
+
+
+def test_cli_preserves_existing_output_when_dataset_is_invalid(tmp_path):
+    dataset = tmp_path / "bad.jsonl"
+    output = tmp_path / "report.json"
+    dataset.write_text("{bad json}\\n", encoding="utf-8")
+    output.write_text("previous report", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as error:
+        main(["evaluate", str(dataset), "--output", str(output)])
+
+    assert error.value.code == 2
+    assert output.read_text(encoding="utf-8") == "previous report"
+    assert list(tmp_path.glob(".report.json.*.tmp")) == []
