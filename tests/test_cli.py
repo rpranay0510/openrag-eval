@@ -31,3 +31,21 @@ def test_cli_returns_error_for_malformed_json(tmp_path):
     with pytest.raises(SystemExit) as error:
         main(["evaluate", str(dataset)])
     assert error.value.code == 2
+
+
+def test_cli_writes_html_report(tmp_path):
+    dataset = tmp_path / "data.jsonl"
+    output = tmp_path / "report.html"
+    dataset.write_text(json.dumps({
+        "query": "q",
+        "expected_context_ids": ["a"],
+        "retrieved_context_ids": ["a"],
+    }) + "\\n", encoding="utf-8")
+    assert main(["evaluate", str(dataset), "--format", "html", "--output", str(output)]) == 0
+    assert "OpenRAG-Eval report" in output.read_text(encoding="utf-8")
+
+
+def test_cli_reports_missing_dataset(tmp_path):
+    with pytest.raises(SystemExit) as error:
+        main(["evaluate", str(tmp_path / "missing.jsonl")])
+    assert error.value.code == 2
