@@ -1,0 +1,54 @@
+"""Command-line interface."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from .evaluator import evaluate_records
+from .report import to_html, to_json
+
+
+def _load_jsonl(path: Path) -> list[dict]:
+    records = []
+    with path.open(encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                value = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line_number}: invalid JSON: {exc.msg}") from exc
+            if not isinstance(value, dict):
+                raise ValueError(f"{path}:{line_number}: each JSONL row must be an object")
+            records.append(value)
+    return records
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="openrag-eval")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    evaluate = subparsers.add_parser("evaluate", help="evaluate a JSONL dataset")
+    evaluate.add_argument("dataset", type=Path)
+    evaluate.add_argument("--k", type=int, default=5)
+    evaluate.add_argument("--format", choices=("json", "html"), default="json")
+    evaluate.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+
+    try:
+        report = evaluate_records(_load_jsonl(args.dataset), k=args.k)
+        rendered = to_json(report) if args.format == "json" else to_html(report)
+        if args.output:
+            args.output.write_text(rendered + "\n", encoding="utf-8")
+        else:
+            sys.stdout.write(rendered + "\n")
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f"error: {exc}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
