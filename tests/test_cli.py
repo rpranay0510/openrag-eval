@@ -40,7 +40,7 @@ def test_cli_writes_html_report(tmp_path):
         "query": "q",
         "expected_context_ids": ["a"],
         "retrieved_context_ids": ["a"],
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     assert main(["evaluate", str(dataset), "--format", "html", "--output", str(output)]) == 0
     assert "OpenRAG-Eval report" in output.read_text(encoding="utf-8")
 
