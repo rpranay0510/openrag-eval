@@ -8,13 +8,13 @@ version = "0.1.0"
 description = "A lightweight, provider-agnostic toolkit for evaluating RAG retrieval and answer diagnostics."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "OpenRAG-Eval contributors" }]
 keywords = ["rag", "evaluation", "retrieval", "llm", "information-retrieval"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
